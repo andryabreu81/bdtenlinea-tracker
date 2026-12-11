@@ -1,0 +1,615 @@
+{% extends "tracker/base.html" %}
+{% load tracker_extras %}
+
+{% block body %}
+{% include "tracker/_iconos.html" %}
+{% with m=metricas %}
+<div class="min-h-dvh">
+
+  <a href="#contenido"
+    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+    Saltar al contenido
+  </a>
+
+  <!-- ENCABEZADO -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95">
+    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-800 text-white dark:bg-brand-600">
+          <svg viewBox="0 0 24 24" class="h-5 w-5">
+            <use href="#i-grafico" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Seguimiento de BDT en Línea</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+      </div>
+
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <!-- Aviso de datos cargados por otra estación -->
+        <div id="aviso-nuevo" role="status" aria-live="polite"
+          class="hidden items-center gap-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 ring-1 ring-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-700/60">
+          <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" aria-hidden="true">
+            <use href="#i-alerta" />
+          </svg>
+          <span>Otra estación cargó datos</span>
+          <button type="button" onclick="location.reload()"
+            class="inline-flex cursor-pointer items-center gap-1 rounded bg-amber-600 px-2 py-1 font-semibold text-white transition-colors duration-150 hover:bg-amber-700">
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" aria-hidden="true">
+              <use href="#i-refrescar" />
+            </svg>
+            Actualizar
+          </button>
+        </div>
+
+        <button type="button" onclick="abrirModal('modal-importar')"
+          class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors duration-150 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+            <use href="#i-subir" />
+          </svg>
+          Cargar archivo
+        </button>
+
+        <button type="button" onclick="abrirModal('modal-nuevo')"
+          class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-brand-800 px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-brand-900 dark:bg-brand-600 dark:hover:bg-brand-500">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+            <use href="#i-mas" />
+          </svg>
+          Nuevo registro
+        </button>
+
+        <button type="button" id="btn-tema" onclick="alternarTema()" aria-pressed="false" title="Cambiar a modo nocturno"
+          class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors duration-150 hover:bg-slate-50 dark:bg-slate-800 dark:text-amber-300 dark:ring-slate-700 dark:hover:bg-slate-700">
+          <svg viewBox="0 0 24 24" class="h-4 w-4 dark:hidden" aria-hidden="true">
+            <use href="#i-luna" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="hidden h-4 w-4 dark:block" aria-hidden="true">
+            <use href="#i-sol" />
+          </svg>
+          <span class="dark:hidden">Modo nocturno</span>
+          <span class="hidden dark:inline">Modo claro</span>
+        </button>
+
+        <div class="flex items-center gap-2 border-l border-slate-200 pl-2 dark:border-slate-800">
+          {% if request.user.is_staff %}
+          <a href="/admin/" target="_blank" rel="noopener" title="Panel de administración"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-brand-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-brand-400">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+              <use href="#i-escudo" />
+            </svg>
+            <span class="sr-only">Panel de administración</span>
+          </a>
+          {% endif %}
+          <span class="hidden text-xs font-medium text-slate-600 sm:inline dark:text-slate-300">{{ request.user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button title="Cerrar sesión"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+                <use href="#i-salir" />
+              </svg>
+              <span class="sr-only">Cerrar sesión</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="mx-auto max-w-[1600px] px-4 py-5">
+
+    {% if messages %}
+    <div class="mb-4 space-y-2">
+      {% for msg in messages %}
+      <div role="status"
+        class="animar-entrada flex items-start gap-2.5 rounded-lg px-4 py-3 text-sm ring-1
+            {% if msg.tags == 'error' %}bg-rose-50 text-rose-900 ring-rose-300 dark:bg-rose-950/60 dark:text-rose-200 dark:ring-rose-800/60{% else %}bg-emerald-50 text-emerald-900 ring-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:ring-emerald-800/60{% endif %}">
+        <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true">
+          <use href="{% if msg.tags == 'error' %}#i-alerta{% else %}#i-ok{% endif %}" />
+        </svg>
+        <span>{{ msg }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if m.total == 0 %}
+    <!-- ESTADO VACÍO -->
+    <div class="rounded-2xl bg-white p-12 text-center shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+        <svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true">
+          <use href="#i-carpeta" />
+        </svg>
+      </div>
+      <p class="mb-1 text-lg font-semibold text-slate-800 dark:text-slate-100">Todavía no hay registros</p>
+      <p class="mx-auto mb-6 max-w-md text-sm text-slate-500 dark:text-slate-400">
+        Cargá el archivo semanal de pendientes para que el tablero se arme solo,
+        o creá el primer registro a mano.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="abrirModal('modal-importar')"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-900 dark:bg-brand-600 dark:hover:bg-brand-500">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+            <use href="#i-subir" />
+          </svg>
+          Cargar archivo
+        </button>
+        <button type="button" onclick="abrirModal('modal-nuevo')"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors duration-150 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+            <use href="#i-mas" />
+          </svg>
+          Nuevo registro
+        </button>
+      </div>
+    </div>
+    {% else %}
+
+    <!-- TARJETAS DE RESUMEN -->
+    <section aria-label="Resumen general" class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de registros</p>
+        <p class="tabular mt-1 text-3xl font-bold text-slate-900 dark:text-slate-100">{{ m.total }}</p>
+        <p class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+          {{ m.por_categoria|length }} tipo{{ m.por_categoria|length|pluralize }} en seguimiento
+        </p>
+      </div>
+
+      <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avance general</p>
+        <p class="tabular mt-1 text-3xl font-bold text-brand-700 dark:text-brand-400">{{ m.avance_general }}%</p>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div class="animar-barra h-full rounded-full bg-brand-600 dark:bg-brand-500" style="width: {{ m.avance_general }}%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sin asignar</p>
+        <p
+          class="tabular mt-1 text-3xl font-bold {% if m.sin_asignar %}text-amber-600 dark:text-amber-400{% else %}text-slate-900 dark:text-slate-100{% endif %}">
+          {{ m.sin_asignar }}</p>
+        <p class="mt-0.5 flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
+          {% if m.sin_asignar %}
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-amber-500" aria-hidden="true">
+            <use href="#i-alerta" />
+          </svg>
+          sin responsable definido
+          {% else %}
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-emerald-500" aria-hidden="true">
+            <use href="#i-ok" />
+          </svg>
+          todos asignados
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Datos incompletos</p>
+        <p
+          class="tabular mt-1 text-3xl font-bold {% if m.incompletos %}text-rose-600 dark:text-rose-400{% else %}text-slate-900 dark:text-slate-100{% endif %}">
+          {{ m.incompletos }}</p>
+        <p class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">falta fecha o solicitante</p>
+      </div>
+    </section>
+
+    <!-- GRÁFICOS -->
+    <section aria-label="Gráficos" class="mb-4 grid gap-3 lg:grid-cols-3">
+
+      <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <h2 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-100">Distribución por tipo</h2>
+        <ul class="space-y-3.5">
+          {% for c in m.por_categoria %}
+          <li>
+            <div class="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
+              <span class="font-medium text-slate-700 dark:text-slate-200">{{ c.label }}</span>
+              <span class="tabular shrink-0 text-slate-500 dark:text-slate-400">{{ c.total }} · avance {{ c.avance }}%</span>
+            </div>
+            <div class="h-6 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
+              <div
+                class="animar-barra flex h-full items-center justify-end rounded-md pr-2 text-[10px] font-bold text-white
+                            {% if c.clave == 'proyecto' %}bg-brand-700{% elif c.clave == 'requerimiento' %}bg-violet-600{% else %}bg-rose-600{% endif %}"
+                style="width: {% widthratio c.total m.total 100 %}%" role="img"
+                aria-label="{{ c.label }}: {{ c.total }} de {{ m.total }} registros">
+                <span class="tabular">{{ c.total }}</span>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <h2 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-100">Distribución por estatus</h2>
+        <ul class="space-y-3.5">
+          {% for e in m.por_estatus %}
+          <li>
+            <div class="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
+              <span class="font-medium text-slate-700 dark:text-slate-200">{{ e.label }}</span>
+              <span class="tabular shrink-0 text-slate-500 dark:text-slate-400">{{ e.total }}</span>
+            </div>
+            <div class="h-6 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
+              <div
+                class="animar-barra flex h-full items-center justify-end rounded-md pr-2 text-[10px] font-bold text-white {{ e.label|color_estatus }}"
+                style="width: {% widthratio e.total m.total 100 %}%" role="img"
+                aria-label="{{ e.label }}: {{ e.total }} de {{ m.total }} registros">
+                <span class="tabular">{{ e.total }}</span>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <div class="mb-1 flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" class="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true">
+            <use href="#i-usuarios" />
+          </svg>
+          <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Carga por responsable</h2>
+        </div>
+        <p class="mb-3 text-xs text-slate-400 dark:text-slate-500">Registros asignados y avance promedio</p>
+        <ul class="scrollbar-thin max-h-52 space-y-2.5 overflow-y-auto pr-1">
+          {% for a in m.por_asignado %}
+          <li>
+            <div class="mb-1 flex items-baseline justify-between gap-2 text-xs">
+              <span class="truncate font-medium text-slate-700 dark:text-slate-200">{{ a.label }}</span>
+              <span class="tabular shrink-0 text-slate-500 dark:text-slate-400">{{ a.total }} · {{ a.avance }}%</span>
+            </div>
+            <div class="h-5 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
+              <div
+                class="animar-barra flex h-full items-center justify-end rounded-md bg-emerald-600 pr-2 text-[10px] font-bold text-white"
+                style="width: {% widthratio a.total m.por_asignado.0.total 100 %}%" role="img"
+                aria-label="{{ a.label }}: {{ a.total }} registros, {{ a.avance }} por ciento de avance">
+                <span class="tabular">{{ a.total }}</span>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- TABLA -->
+    <section class="rounded-xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+        <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+          Registros <span class="tabular text-slate-400 dark:text-slate-500">({{ tickets|length }})</span>
+        </h2>
+
+        <form method="get" role="search" class="ml-auto flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <svg viewBox="0 0 24 24"
+              class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+              aria-hidden="true">
+              <use href="#i-buscar" />
+            </svg>
+            <input name="q" value="{{ filtros.q }}" placeholder="Buscar por nombre…" aria-label="Buscar por nombre"
+              class="w-44 rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 transition-colors duration-150 placeholder:text-slate-400 focus:border-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-500">
+          </div>
+
+          <select name="categoria" aria-label="Filtrar por tipo" onchange="this.form.submit()"
+            class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 transition-colors duration-150 focus:border-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-brand-500">
+            <option value="">Todos los tipos</option>
+            {% for valor, label in categorias %}
+            <option value="{{ valor }}" {% if filtros.categoria == valor %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+
+          <select name="estatus" aria-label="Filtrar por estatus" onchange="this.form.submit()"
+            class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 transition-colors duration-150 focus:border-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-brand-500">
+            <option value="">Todos los estatus</option>
+            {% for e in estatus_lista %}
+            <option value="{{ e.valor }}" {% if filtros.estatus == e.valor %}selected{% endif %}>
+              {{ e.valor }} ({{ e.total }})
+            </option>
+            {% endfor %}
+          </select>
+
+          <button
+            class="cursor-pointer rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600">
+            Filtrar
+          </button>
+          {% if filtros.q or filtros.categoria or filtros.estatus %}
+          <a href="{% url 'dashboard' %}"
+            class="cursor-pointer rounded px-1 text-xs text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline dark:text-slate-400 dark:hover:text-slate-200">Limpiar</a>
+          {% endif %}
+        </form>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[900px] text-sm">
+          <caption class="sr-only">Listado de proyectos, requerimientos e incidencias</caption>
+          <thead class="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+            <tr>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Código</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Nombre</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Tipo</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Asignado a</th>
+              <th scope="col" class="w-44 px-4 py-2.5 font-semibold">Avance</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Estatus</th>
+              <th scope="col" class="px-4 py-2.5 text-right font-semibold">Detalle</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            {% for t in tickets %}
+            <tr class="transition-colors duration-150 hover:bg-brand-50/50 dark:hover:bg-slate-800/60">
+              <td class="whitespace-nowrap px-4 py-2.5">
+                <span class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">{{ t.codigo }}</span>
+                {% if t.incompleto %}
+                <svg viewBox="0 0 24 24" class="ml-1 inline-block h-3.5 w-3.5 align-text-bottom text-amber-500"
+                  role="img" aria-label="Datos incompletos: falta fecha solicitada o funcional solicitante">
+                  <use href="#i-alerta" />
+                </svg>
+                {% endif %}
+              </td>
+              <td class="max-w-md px-4 py-2.5">
+                <span class="line-clamp-2 text-slate-800 dark:text-slate-100">{{ t.nombre }}</span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-2.5">
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium
+                    {% if t.categoria == 'proyecto' %}bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-200
+                    {% elif t.categoria == 'requerimiento' %}bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200
+                    {% else %}bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200{% endif %}">
+                  {{ t.get_categoria_display }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                {{ t.asignado|default:"—" }}
+              </td>
+              <td class="px-4 py-2.5">
+                <div class="flex items-center gap-2">
+                  <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      class="h-full rounded-full transition-all duration-300 {% if t.avance >= 90 %}bg-emerald-600{% elif t.avance >= 50 %}bg-brand-600{% else %}bg-amber-500{% endif %}"
+                      style="width: {{ t.avance }}%"></div>
+                  </div>
+                  <span class="tabular w-10 text-right text-xs font-semibold text-slate-700 dark:text-slate-300">{{ t.avance }}%</span>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-4 py-2.5">
+                <span class="rounded px-2 py-0.5 text-xs font-medium {{ t.estatus|badge_estatus }}">{{ t.estatus }}</span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-2.5 text-right">
+                <button type="button" onclick="verDetalle({{ t.pk }})"
+                  class="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:bg-brand-100 hover:text-brand-800 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-brand-900/60 dark:hover:text-brand-200">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" aria-hidden="true">
+                    <use href="#i-ojo" />
+                  </svg>
+                  Ver detalle
+                  <span class="sr-only">de {{ t.codigo }} {{ t.nombre }}</span>
+                </button>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="px-4 py-12 text-center">
+                <svg viewBox="0 0 24 24" class="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" aria-hidden="true">
+                  <use href="#i-buscar" />
+                </svg>
+                <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Ningún registro coincide con esos filtros</p>
+                <a href="{% url 'dashboard' %}"
+                  class="mt-1 inline-block text-xs text-brand-700 underline underline-offset-2 hover:text-brand-900 dark:text-brand-400 dark:hover:text-brand-300">Limpiar
+                  filtros</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if ultima_carga %}
+      <div class="flex flex-wrap items-center gap-1.5 border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true">
+          <use href="#i-reloj" />
+        </svg>
+        Última carga: <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ ultima_carga.archivo }}</strong>
+        el {{ ultima_carga.creado_en|date:"d/m/Y H:i" }}
+        {% if ultima_carga.usuario %}por <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ ultima_carga.usuario.username }}</strong>{% endif %}
+        · <span class="tabular">{{ ultima_carga.creados }}</span> creados,
+        <span class="tabular">{{ ultima_carga.actualizados }}</span> actualizados
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</div>
+
+<!-- ================= MODALES ================= -->
+
+<div id="modal-detalle" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true"
+  aria-label="Detalle del registro">
+  <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] dark:bg-black/70" onclick="cerrarModal('modal-detalle')"></div>
+  <div
+    class="animar-entrada absolute inset-x-0 top-6 mx-auto max-h-[88dvh] w-[95%] max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+    <div id="detalle-contenido" class="p-6">{% include "tracker/_cargando.html" %}</div>
+  </div>
+</div>
+
+<div id="modal-nuevo" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Nuevo registro">
+  <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] dark:bg-black/70" onclick="cerrarModal('modal-nuevo')"></div>
+  <div
+    class="animar-entrada absolute inset-x-0 top-6 mx-auto max-h-[88dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Nuevo registro</h3>
+      <button type="button" onclick="cerrarModal('modal-nuevo')"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+          <use href="#i-cerrar" />
+        </svg>
+        <span class="sr-only">Cerrar</span>
+      </button>
+    </div>
+    <form method="post" action="{% url 'ticket_crear' %}" class="space-y-3" onsubmit="bloquear(this)">
+      {% csrf_token %}
+      {% include "tracker/_campos.html" with form=form %}
+      <div class="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <button type="button" onclick="cerrarModal('modal-nuevo')"
+          class="cursor-pointer rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 transition-colors duration-150 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700">Cancelar</button>
+        <button
+          class="cursor-pointer rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-500">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-editar" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Editar registro">
+  <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] dark:bg-black/70" onclick="cerrarModal('modal-editar')"></div>
+  <div
+    class="animar-entrada absolute inset-x-0 top-6 mx-auto max-h-[88dvh] w-[95%] max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+    <div id="editar-contenido" class="p-6">{% include "tracker/_cargando.html" %}</div>
+  </div>
+</div>
+
+<div id="modal-importar" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Cargar archivo">
+  <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] dark:bg-black/70" onclick="cerrarModal('modal-importar')"></div>
+  <div class="animar-entrada absolute inset-x-0 top-20 mx-auto w-[95%] max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100">
+        <svg viewBox="0 0 24 24" class="h-5 w-5 text-brand-700 dark:text-brand-400" aria-hidden="true">
+          <use href="#i-subir" />
+        </svg>
+        Cargar archivo de pendientes
+      </h3>
+      <button type="button" onclick="cerrarModal('modal-importar')"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+          <use href="#i-cerrar" />
+        </svg>
+        <span class="sr-only">Cerrar</span>
+      </button>
+    </div>
+
+    <form method="post" action="{% url 'importar' %}" enctype="multipart/form-data" class="space-y-4"
+      onsubmit="bloquear(this, 'Procesando archivo…')">
+      {% csrf_token %}
+      <div>
+        <label for="{{ import_form.archivo.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Archivo <span class="text-rose-600" aria-hidden="true">*</span>
+        </label>
+        {{ import_form.archivo }}
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Formatos aceptados: .xlsx, .xls o .docx · máximo 25 MB</p>
+      </div>
+
+      <div class="rounded-lg bg-brand-50 p-3 text-xs leading-relaxed text-slate-700 ring-1 ring-brand-100 dark:bg-brand-950/60 dark:text-slate-300 dark:ring-brand-800/50">
+        <p class="mb-1 font-semibold text-brand-900 dark:text-brand-200">Cómo se procesa</p>
+        Los registros se identifican por <strong>nombre + tipo</strong>. Si ya existen se
+        actualizan y el cambio queda en el historial con tu usuario. Si son nuevos se crean
+        con código automático. <strong>Nada se borra.</strong>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="cerrarModal('modal-importar')"
+          class="cursor-pointer rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 transition-colors duration-150 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700">Cancelar</button>
+        <button
+          class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-500">
+          Cargar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function actualizarBotonTema() {
+    const btn = document.getElementById('btn-tema');
+    if (!btn) return;
+    const oscuro = document.documentElement.classList.contains('dark');
+    btn.setAttribute('aria-pressed', String(oscuro));
+    btn.title = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo nocturno';
+  }
+
+  function alternarTema() {
+    const oscuro = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro');
+    actualizarBotonTema();
+  }
+
+  actualizarBotonTema();
+  // Se recuerda quién tenía el foco para devolvérselo al cerrar el modal:
+  // sin esto, quien navega con teclado queda perdido al volver a la tabla.
+  let focoPrevio = null;
+
+  function abrirModal(id) {
+    focoPrevio = document.activeElement;
+    const modal = document.getElementById(id);
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('input, select, textarea, button')?.focus();
+  }
+
+  function cerrarModal(id) {
+    document.getElementById(id).classList.add('hidden');
+    if (!document.querySelector('[role="dialog"]:not(.hidden)')) {
+      document.body.style.overflow = '';
+    }
+    focoPrevio?.focus();
+  }
+
+  function cerrarTodos() {
+    document.querySelectorAll('[role="dialog"]').forEach(m => m.classList.add('hidden'));
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarTodos(); });
+
+  // Evita el doble envío: un segundo clic en "Guardar" crearía un duplicado.
+  function bloquear(form, texto) {
+    const btn = form.querySelector('button:not([type="button"])');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = texto || 'Guardando…';
+    }
+  }
+
+  async function verDetalle(pk) {
+    abrirModal('modal-detalle');
+    const caja = document.getElementById('detalle-contenido');
+    try {
+      const res = await fetch(`/ticket/${pk}/`);
+      caja.innerHTML = await res.text();
+    } catch {
+      caja.innerHTML = '<p class="py-8 text-center text-sm text-rose-600">No se pudo cargar el detalle. Revisá la conexión e intentá de nuevo.</p>';
+    }
+  }
+
+  async function editar(pk) {
+    cerrarModal('modal-detalle');
+    abrirModal('modal-editar');
+    const caja = document.getElementById('editar-contenido');
+    try {
+      const res = await fetch(`/ticket/${pk}/editar/`);
+      caja.innerHTML = await res.text();
+    } catch {
+      caja.innerHTML = '<p class="py-8 text-center text-sm text-rose-600">No se pudo cargar el formulario.</p>';
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Detección de datos cargados por otra estación de trabajo.
+  // Se guarda la marca del último movimiento que vio esta pantalla y
+  // cada 15 segundos se consulta si hay una más nueva. Solo viaja esa
+  // marca, no la tabla entera.
+  // ---------------------------------------------------------------
+  const ultimoVisto = "{{ ultimo_movimiento }}";
+
+  async function revisarNovedades() {
+    // No interrumpir mientras alguien está escribiendo en un modal.
+    if (document.querySelector('[role="dialog"]:not(.hidden)')) return;
+
+    try {
+      const res = await fetch('{% url "api_ultimo" %}', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (ultimoVisto && data.ultimo_movimiento && data.ultimo_movimiento > ultimoVisto) {
+        const aviso = document.getElementById('aviso-nuevo');
+        aviso.classList.remove('hidden');
+        aviso.classList.add('flex');
+      }
+    } catch { /* sin red: se reintenta en el próximo ciclo */ }
+  }
+
+  setInterval(revisarNovedades, 15000);
+</script>
+{% endwith %}
+{% endblock %}
