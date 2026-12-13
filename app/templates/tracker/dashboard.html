@@ -82,15 +82,13 @@
           </a>
           {% endif %}
           <span class="hidden text-xs font-medium text-slate-600 sm:inline dark:text-slate-300">{{ request.user.username }}</span>
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-            <button title="Cerrar sesión"
-              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
-                <use href="#i-salir" />
-              </svg>
-              <span class="sr-only">Cerrar sesión</span>
-            </button>
-          </form>
+          <button type="button" title="Cerrar sesión" onclick="abrirModal('modal-salir')"
+            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors duration-150 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+              <use href="#i-salir" />
+            </svg>
+            <span class="sr-only">Cerrar sesión</span>
+          </button>
         </div>
       </div>
     </div>
@@ -505,6 +503,39 @@
           Cargar
         </button>
       </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRMAR CIERRE DE SESIÓN -->
+<div id="modal-salir" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true"
+  aria-labelledby="modal-salir-titulo" aria-describedby="modal-salir-texto">
+  <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] dark:bg-black/70" onclick="cerrarModal('modal-salir')"></div>
+  <div class="animar-entrada absolute inset-x-0 top-24 mx-auto w-[95%] max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+    <div class="flex items-start gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true">
+          <use href="#i-salir" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="modal-salir-titulo" class="text-base font-semibold text-slate-900 dark:text-slate-100">¿Cerrar sesión?</h3>
+        <p id="modal-salir-texto" class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Saldrás del sistema como <strong class="font-semibold text-slate-800 dark:text-slate-200">{{ request.user.username }}</strong>
+          y tendrás que volver a iniciar sesión para continuar.
+        </p>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}" class="mt-6 flex justify-end gap-2"
+      onsubmit="bloquear(this, 'Cerrando…')">
+      {% csrf_token %}
+      <button type="button" onclick="cerrarModal('modal-salir')"
+        class="cursor-pointer rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-300 transition-colors duration-150 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700">Cancelar</button>
+      <button type="submit"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500">
+        Cerrar sesión
+      </button>
     </form>
   </div>
 </div>
